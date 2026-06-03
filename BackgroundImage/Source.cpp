@@ -30,6 +30,7 @@ int main(int argc, char **argv){
 	if(!al_init()) {
 		return -1;
 	}
+	al_install_keyboard();
 
 	timer = al_create_timer(1.0 / FPS);
 	if(!timer) {
@@ -59,6 +60,9 @@ int main(int argc, char **argv){
 	al_register_event_source(event_queue, al_get_display_event_source(display));
 
 	al_register_event_source(event_queue, al_get_timer_event_source(timer));
+
+	al_register_event_source(event_queue,al_get_keyboard_event_source()
+	);
 
 	al_clear_to_color(al_map_rgb(0,0,0));
 
