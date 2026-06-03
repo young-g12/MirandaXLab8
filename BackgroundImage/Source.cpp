@@ -23,9 +23,12 @@ int main(int argc, char **argv){
 	float duck_x = SCREEN_W / 2.0 - duck_SIZE / 2.0;
 	float duck_y = SCREEN_H / 2.0 - duck_SIZE / 2.0;
 	float duck_dx = -4.0, duck_dy = 4.0;
+	bool paused = false;
 	bool redraw = true;
 	ALLEGRO_BITMAP *image=NULL;
 	ALLEGRO_BITMAP *duck = NULL;
+	int duck_w;
+	int duck_h;
 
 	if(!al_init()) {
 		return -1;
@@ -48,6 +51,8 @@ int main(int argc, char **argv){
 	al_init_image_addon();
 	image = al_load_bitmap("cool.png");
 	duck = al_load_bitmap("duck.png");
+	duck_w = al_get_bitmap_width(duck);
+	duck_h = al_get_bitmap_height(duck);
 	al_convert_mask_to_alpha(duck, al_map_rgb(255, 0, 255));
 	event_queue = al_create_event_queue();
 	if(!event_queue) {
@@ -76,16 +81,19 @@ int main(int argc, char **argv){
 		al_wait_for_event(event_queue, &ev);
 
 		if(ev.type == ALLEGRO_EVENT_TIMER) {
-			if(duck_x < 0 || duck_x > SCREEN_W - duck_SIZE) {
+			if(duck_x < 0 || duck_x > SCREEN_W - duck_w) {
 				duck_dx = -duck_dx;
 			}
 
-			if(duck_y < 0 || duck_y > SCREEN_H - duck_SIZE) {
+			if(duck_y < 0 || duck_y > SCREEN_H - duck_h) {
 				duck_dy = -duck_dy;
 			}
 
-			duck_x += duck_dx;
-			duck_y += duck_dy;
+			if (!paused)
+			{
+				duck_x += duck_dx;
+				duck_y += duck_dy;
+			}
 
 			redraw = true;
 		}
