@@ -12,6 +12,8 @@ To remove the invalid iCCP chunk from all of the PNG files in a folder (director
 
 int main(int argc, char **argv){
 
+	float angle = 0;
+	float scale = 0.15;
 	const float FPS = 60;
 	const int SCREEN_W = 900;
 	const int SCREEN_H = 800;
@@ -29,6 +31,8 @@ int main(int argc, char **argv){
 	ALLEGRO_BITMAP *duck = NULL;
 	int duck_w;
 	int duck_h;
+	
+
 
 	if(!al_init()) {
 		return -1;
@@ -49,10 +53,13 @@ int main(int argc, char **argv){
 
 
 	al_init_image_addon();
-	image = al_load_bitmap("cool.png");
-	duck = al_load_bitmap("duck.png");
+	image = al_load_bitmap("boldizsar-bednarik-AwwdfImDUeQ-unsplash.jpg");
+	duck = al_load_bitmap("pngegg.png");
 	duck_w = al_get_bitmap_width(duck);
 	duck_h = al_get_bitmap_height(duck);
+
+	float draw_w = duck_w * scale;
+	float draw_h = duck_h * scale;
 	al_convert_mask_to_alpha(duck, al_map_rgb(255, 0, 255));
 	event_queue = al_create_event_queue();
 	if(!event_queue) {
@@ -80,13 +87,30 @@ int main(int argc, char **argv){
 		ALLEGRO_EVENT ev;
 		al_wait_for_event(event_queue, &ev);
 
-		if(ev.type == ALLEGRO_EVENT_TIMER) {
-			if(duck_x < 0 || duck_x > SCREEN_W - duck_w) {
-				duck_dx = -duck_dx;
+		if (ev.type == ALLEGRO_EVENT_TIMER) {
+
+			if (duck_x - draw_w / 2 < 0)
+			{
+				duck_dx = 4;
+				angle = 0;
 			}
 
-			if(duck_y < 0 || duck_y > SCREEN_H - duck_h) {
-				duck_dy = -duck_dy;
+			if (duck_x + draw_w / 2 > SCREEN_W)
+			{
+				duck_dx = -4;
+				angle = 3.14;
+			}
+
+			if (duck_y - draw_h / 2 < 0)
+			{
+				duck_dy = 4;
+				angle = 1.57;
+			}
+
+			if (duck_y + draw_h / 2 > SCREEN_H)
+			{
+				duck_dy = -4;
+				angle = -1.57;
 			}
 
 			if (!paused)
@@ -97,7 +121,42 @@ int main(int argc, char **argv){
 
 			redraw = true;
 		}
-		else if(ev.type == ALLEGRO_EVENT_DISPLAY_CLOSE) {
+		else if (ev.type == ALLEGRO_EVENT_KEY_DOWN)
+		{
+			if (ev.keyboard.keycode == ALLEGRO_KEY_SPACE)
+			{
+				paused = !paused;
+			}
+
+			if (ev.keyboard.keycode == ALLEGRO_KEY_RIGHT)
+			{
+				duck_dx = 4;
+				duck_dy = 0;
+				angle = 0;
+			}
+
+			if (ev.keyboard.keycode == ALLEGRO_KEY_LEFT)
+			{
+				duck_dx = -4;
+				duck_dy = 0;
+				angle = 3.14;
+			}
+
+			if (ev.keyboard.keycode == ALLEGRO_KEY_UP)
+			{
+				duck_dx = 0;
+				duck_dy = -4;
+				angle = -1.57;
+			}
+
+			if (ev.keyboard.keycode == ALLEGRO_KEY_DOWN)
+			{
+				duck_dx = 0;
+				duck_dy = 4;
+				angle = 1.57;
+			}
+		}
+		else if (ev.type == ALLEGRO_EVENT_DISPLAY_CLOSE) {
 			break;
 		}
 
@@ -106,7 +165,17 @@ int main(int argc, char **argv){
 
 			al_clear_to_color(al_map_rgb(0,0,0));
 			al_draw_bitmap(image,0,0,0);
-			al_draw_bitmap(duck, duck_x, duck_y, 0);
+			al_draw_scaled_rotated_bitmap(
+				duck,
+				duck_w / 2,
+				duck_h / 2,
+				duck_x,
+				duck_y,
+				scale,
+				scale,
+				angle,
+				0
+			);
 
 			al_flip_display();
 		}
